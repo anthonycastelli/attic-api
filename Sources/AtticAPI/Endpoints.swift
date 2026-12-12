@@ -72,6 +72,10 @@ public enum Endpoint {
     // Admin
     public static let adminUsers = "api/v1/admin/users"
     public static func adminUser(_ id: UUID) -> String { "api/v1/admin/users/\(id.uuidString)" }
+    public static func adminSetPassword(_ id: UUID) -> String {
+        "api/v1/admin/users/\(id.uuidString)/password"
+    }
+
     public static func adminResetInvite(_ id: UUID) -> String {
         "api/v1/admin/users/\(id.uuidString)/invite"
     }

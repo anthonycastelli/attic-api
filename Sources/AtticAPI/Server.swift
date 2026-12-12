@@ -221,3 +221,15 @@ public struct HealthReport: Codable, Sendable {
         self.recentErrors = recentErrors
     }
 }
+
+/// An admin sets someone's password, for when they've forgotten it (there's no email reset).
+public struct AdminSetPasswordRequest: Codable, Sendable {
+    public var password: String
+    /// Signs out every device they're signed in on, so only the new password works.
+    public var signOutDevices: Bool
+
+    public init(password: String, signOutDevices: Bool = true) {
+        self.password = password
+        self.signOutDevices = signOutDevices
+    }
+}
