@@ -1,0 +1,80 @@
+import Foundation
+
+/// Every path the apps call, relative to the server's base URL. Keeping them here means
+/// the server's routes and the clients' requests can't drift apart.
+public enum Endpoint {
+    public static let apiVersion = 1
+    public static let prefix = "api/v1"
+
+    public static let serverInfo = "api/v1/server-info"
+
+    // Auth
+    public static let login = "api/v1/auth/login"
+    public static let refresh = "api/v1/auth/refresh"
+    public static let logout = "api/v1/auth/logout"
+    public static let redeemInvite = "api/v1/auth/redeem-invite"
+
+    // Me
+    public static let me = "api/v1/me"
+    public static let myDevices = "api/v1/me/devices"
+    public static func myDevice(_ id: UUID) -> String { "api/v1/me/devices/\(id.uuidString)" }
+    public static let myPassword = "api/v1/me/password"
+
+    // Tree
+    public static let items = "api/v1/items"
+    public static func item(_ id: UUID) -> String { "api/v1/items/\(id.uuidString)" }
+    public static func children(_ id: UUID) -> String { "api/v1/items/\(id.uuidString)/children" }
+    public static func content(_ id: UUID) -> String { "api/v1/items/\(id.uuidString)/content" }
+    public static func versions(_ id: UUID) -> String { "api/v1/items/\(id.uuidString)/versions" }
+    public static func restoreVersion(_ id: UUID, _ version: Int64) -> String {
+        "api/v1/items/\(id.uuidString)/versions/\(version)/restore"
+    }
+
+    public static func versionContent(_ id: UUID, _ version: Int64) -> String {
+        "api/v1/items/\(id.uuidString)/versions/\(version)/content"
+    }
+
+    public static let search = "api/v1/search"
+
+    // Sync
+    public static let changes = "api/v1/changes"
+    public static let changesWait = "api/v1/changes/wait"
+
+    // Uploads
+    public static let uploads = "api/v1/uploads"
+    public static func upload(_ id: UUID) -> String { "api/v1/uploads/\(id.uuidString)" }
+    public static func uploadChunk(_ id: UUID, _ index: Int) -> String {
+        "api/v1/uploads/\(id.uuidString)/chunks/\(index)"
+    }
+
+    public static func commitUpload(_ id: UUID) -> String { "api/v1/uploads/\(id.uuidString)/commit" }
+
+    // Sharing
+    public static func itemLinks(_ id: UUID) -> String { "api/v1/items/\(id.uuidString)/links" }
+    public static func itemSharing(_ id: UUID) -> String { "api/v1/items/\(id.uuidString)/sharing" }
+    public static func shareFolder(_ id: UUID) -> String { "api/v1/items/\(id.uuidString)/share" }
+    public static let links = "api/v1/links"
+    public static func link(_ id: UUID) -> String { "api/v1/links/\(id.uuidString)" }
+    public static func spaceMember(_ space: UUID, _ user: UUID) -> String {
+        "api/v1/spaces/\(space.uuidString)/members/\(user.uuidString)"
+    }
+
+    // Trash
+    public static let trash = "api/v1/trash"
+    public static func restoreTrash(_ id: UUID) -> String { "api/v1/trash/\(id.uuidString)/restore" }
+
+    // Admin
+    public static let adminUsers = "api/v1/admin/users"
+    public static func adminUser(_ id: UUID) -> String { "api/v1/admin/users/\(id.uuidString)" }
+    public static func adminResetInvite(_ id: UUID) -> String {
+        "api/v1/admin/users/\(id.uuidString)/invite"
+    }
+
+    public static let adminStorage = "api/v1/admin/storage"
+    public static let adminLinks = "api/v1/admin/links"
+    public static let adminHealth = "api/v1/admin/health"
+
+    // Web pages the apps open
+    public static func webItem(_ id: UUID) -> String { "item/\(id.uuidString)" }
+    public static func sharePage(_ token: String) -> String { "files/\(token)" }
+}
