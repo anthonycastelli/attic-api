@@ -15,6 +15,9 @@ public struct ServerInfo: Codable, Sendable, Hashable {
     public var mcpEnabled: Bool
     /// SHA-256 of the LAN certificate's public key, base64, for pinning.
     public var lanCertificatePin: String?
+    /// Sign-in methods besides a password that this server accepts from the apps.
+    /// Missing from servers older than the field.
+    public var signInProviders: [SignInProvider]?
 
     public init(
         serverID: UUID,
@@ -26,6 +29,7 @@ public struct ServerInfo: Codable, Sendable, Hashable {
         publicLinksEnabled: Bool,
         mcpEnabled: Bool,
         lanCertificatePin: String?,
+        signInProviders: [SignInProvider]? = nil,
     ) {
         self.serverID = serverID
         self.name = name
@@ -36,6 +40,7 @@ public struct ServerInfo: Codable, Sendable, Hashable {
         self.publicLinksEnabled = publicLinksEnabled
         self.mcpEnabled = mcpEnabled
         self.lanCertificatePin = lanCertificatePin
+        self.signInProviders = signInProviders
     }
 }
 

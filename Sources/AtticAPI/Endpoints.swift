@@ -13,12 +13,18 @@ public enum Endpoint {
     public static let refresh = "api/v1/auth/refresh"
     public static let logout = "api/v1/auth/logout"
     public static let redeemInvite = "api/v1/auth/redeem-invite"
+    public static let signInWithApple = "api/v1/auth/apple"
+    public static let exchangeCode = "api/v1/auth/exchange"
 
     // Me
     public static let me = "api/v1/me"
     public static let myDevices = "api/v1/me/devices"
     public static func myDevice(_ id: UUID) -> String { "api/v1/me/devices/\(id.uuidString)" }
     public static let myPassword = "api/v1/me/password"
+    public static let myIdentities = "api/v1/me/identities"
+    public static func myIdentity(_ id: UUID) -> String { "api/v1/me/identities/\(id.uuidString)" }
+    public static let linkApple = "api/v1/me/identities/apple"
+    public static let linkGoogleStart = "api/v1/me/identities/google/start"
 
     // Tree
     public static let items = "api/v1/items"

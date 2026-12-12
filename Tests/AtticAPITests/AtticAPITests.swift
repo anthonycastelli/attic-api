@@ -59,4 +59,15 @@ struct CodingTests {
         let link = InviteLink(server: try #require(URL(string: "https://attic.local:8443")), code: "ABCD-EFGH")
         #expect(InviteLink(url: link.url) == link)
     }
+
+    @Test func serverInfoFromAnOlderServerHasNoSignInProviders() throws {
+        let json = #"{"serverID":"39A04BCA-C7F5-4CFF-98A1-F7EA86E22E01","name":"Attic","version":"0.1.0","apiVersion":1,"publicLinksEnabled":true,"mcpEnabled":true}"#
+        let info = try AtticJSON.makeDecoder().decode(ServerInfo.self, from: Data(json.utf8))
+        #expect(info.signInProviders == nil)
+    }
+
+    @Test func browserSignInStartsAtTheProvidersPath() throws {
+        let url = BrowserSignIn.startURL(base: try #require(URL(string: "https://files.example.com")), provider: .google, codeChallenge: "abc")
+        #expect(url.absoluteString == "https://files.example.com/auth/google/start?intent=app&code_challenge=abc")
+    }
 }

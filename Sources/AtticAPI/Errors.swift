@@ -7,6 +7,8 @@ public enum APIErrorCode: String, Codable, Sendable {
     case nameTaken = "name_taken"
     case notAuthenticated = "not_authenticated"
     case twoFactorRequired = "two_factor_required"
+    /// The Google or Apple account isn't connected to any Attic account yet.
+    case identityNotLinked = "identity_not_linked"
     case forbidden
     case notFound = "not_found"
     /// The write was based on an old version. `item` holds the server's.
