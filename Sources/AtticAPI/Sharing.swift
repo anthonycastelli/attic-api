@@ -141,10 +141,14 @@ public struct SharingInfoDTO: Codable, Sendable {
     public var spaceID: UUID?
     public var members: [SpaceMemberDTO]
     public var links: [ShareLinkDTO]
+    /// Whether the caller can invite people to this folder: their own folder (not their top
+    /// folder), or a shared folder they own. `nil` from servers before 0.2.
+    public var canInvite: Bool?
 
-    public init(spaceID: UUID?, members: [SpaceMemberDTO], links: [ShareLinkDTO]) {
+    public init(spaceID: UUID?, members: [SpaceMemberDTO], links: [ShareLinkDTO], canInvite: Bool? = nil) {
         self.spaceID = spaceID
         self.members = members
         self.links = links
+        self.canInvite = canInvite
     }
 }

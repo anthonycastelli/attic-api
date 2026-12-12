@@ -28,6 +28,19 @@ public enum UserStatus: String, Codable, Sendable, CaseIterable {
     case disabled
 }
 
+/// Someone on the server, as the Share with… pickers list them.
+public struct PersonDTO: Codable, Sendable, Hashable, Identifiable {
+    public var id: UUID
+    public var username: String
+    public var displayName: String
+
+    public init(id: UUID, username: String, displayName: String) {
+        self.id = id
+        self.username = username
+        self.displayName = displayName
+    }
+}
+
 public struct UserDTO: Codable, Sendable, Hashable, Identifiable {
     public var id: UUID
     public var username: String

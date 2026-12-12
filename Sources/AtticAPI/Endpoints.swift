@@ -18,6 +18,8 @@ public enum Endpoint {
 
     // Me
     public static let me = "api/v1/me"
+    /// Everyone a folder can be shared with: the server's other active accounts.
+    public static let people = "api/v1/people"
     public static let myDevices = "api/v1/me/devices"
     public static func myDevice(_ id: UUID) -> String { "api/v1/me/devices/\(id.uuidString)" }
     public static let myPassword = "api/v1/me/password"
