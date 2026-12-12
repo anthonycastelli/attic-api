@@ -1,0 +1,218 @@
+import Foundation
+
+/// `GET /api/v1/server-info`, unauthenticated. The apps learn both addresses here at
+/// sign-in and pick up changes the next time they connect.
+public struct ServerInfo: Codable, Sendable, Hashable {
+    /// Stable for the life of the server; the LAN probe only accepts a server whose ID
+    /// matches the one saved at sign-in.
+    public var serverID: UUID
+    public var name: String
+    public var version: String
+    public var apiVersion: Int
+    public var lanURL: URL?
+    public var remoteURL: URL?
+    public var publicLinksEnabled: Bool
+    public var mcpEnabled: Bool
+    /// SHA-256 of the LAN certificate's public key, base64, for pinning.
+    public var lanCertificatePin: String?
+
+    public init(
+        serverID: UUID,
+        name: String,
+        version: String,
+        apiVersion: Int,
+        lanURL: URL?,
+        remoteURL: URL?,
+        publicLinksEnabled: Bool,
+        mcpEnabled: Bool,
+        lanCertificatePin: String?,
+    ) {
+        self.serverID = serverID
+        self.name = name
+        self.version = version
+        self.apiVersion = apiVersion
+        self.lanURL = lanURL
+        self.remoteURL = remoteURL
+        self.publicLinksEnabled = publicLinksEnabled
+        self.mcpEnabled = mcpEnabled
+        self.lanCertificatePin = lanCertificatePin
+    }
+}
+
+/// What a sign-in QR code carries: `attic://join?server=…&code=…`.
+public struct InviteLink: Sendable, Hashable {
+    public var server: URL
+    public var code: String
+
+    public init(server: URL, code: String) {
+        self.server = server
+        self.code = code
+    }
+
+    public var url: URL {
+        var components = URLComponents()
+        components.scheme = "attic"
+        components.host = "join"
+        components.queryItems = [
+            URLQueryItem(name: "server", value: self.server.absoluteString),
+            URLQueryItem(name: "code", value: self.code),
+        ]
+        return components.url!
+    }
+
+    public init?(url: URL) {
+        guard url.scheme == "attic", url.host == "join",
+              let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
+              let server = items.first(where: { $0.name == "server" })?.value.flatMap(URL.init(string:)),
+              let code = items.first(where: { $0.name == "code" })?.value
+        else { return nil }
+        self.server = server
+        self.code = code
+    }
+}
+
+// MARK: - Admin
+
+public struct AdminCreateUserRequest: Codable, Sendable {
+    public var username: String
+    public var displayName: String
+    public var email: String?
+    public var role: UserRole
+    public var quotaBytes: Int64?
+    public var canSharePublic: Bool
+
+    public init(
+        username: String,
+        displayName: String,
+        email: String? = nil,
+        role: UserRole = .member,
+        quotaBytes: Int64? = nil,
+        canSharePublic: Bool = true,
+    ) {
+        self.username = username
+        self.displayName = displayName
+        self.email = email
+        self.role = role
+        self.quotaBytes = quotaBytes
+        self.canSharePublic = canSharePublic
+    }
+}
+
+/// A user just created, with the one-time code they redeem in the app.
+public struct AdminCreatedUser: Codable, Sendable {
+    public var user: UserDTO
+    public var inviteCode: String
+    public var inviteURL: URL
+
+    public init(user: UserDTO, inviteCode: String, inviteURL: URL) {
+        self.user = user
+        self.inviteCode = inviteCode
+        self.inviteURL = inviteURL
+    }
+}
+
+public struct AdminUpdateUserRequest: Codable, Sendable {
+    public var displayName: String?
+    public var email: String?
+    public var role: UserRole?
+    /// Set `clearQuota` to make the quota unlimited.
+    public var quotaBytes: Int64?
+    public var clearQuota: Bool?
+    public var canSharePublic: Bool?
+    public var status: UserStatus?
+
+    public init(
+        displayName: String? = nil,
+        email: String? = nil,
+        role: UserRole? = nil,
+        quotaBytes: Int64? = nil,
+        clearQuota: Bool? = nil,
+        canSharePublic: Bool? = nil,
+        status: UserStatus? = nil,
+    ) {
+        self.displayName = displayName
+        self.email = email
+        self.role = role
+        self.quotaBytes = quotaBytes
+        self.clearQuota = clearQuota
+        self.canSharePublic = canSharePublic
+        self.status = status
+    }
+}
+
+public struct StorageReport: Codable, Sendable {
+    public var volumeTotalBytes: Int64
+    public var volumeFreeBytes: Int64
+    public var atticUsedBytes: Int64
+    public var reserveFraction: Double
+    public var users: [UserUsage]
+
+    public struct UserUsage: Codable, Sendable, Hashable {
+        public var userID: UUID
+        public var username: String
+        public var usedBytes: Int64
+        public var quotaBytes: Int64?
+
+        public init(userID: UUID, username: String, usedBytes: Int64, quotaBytes: Int64?) {
+            self.userID = userID
+            self.username = username
+            self.usedBytes = usedBytes
+            self.quotaBytes = quotaBytes
+        }
+    }
+
+    public init(
+        volumeTotalBytes: Int64,
+        volumeFreeBytes: Int64,
+        atticUsedBytes: Int64,
+        reserveFraction: Double,
+        users: [UserUsage],
+    ) {
+        self.volumeTotalBytes = volumeTotalBytes
+        self.volumeFreeBytes = volumeFreeBytes
+        self.atticUsedBytes = atticUsedBytes
+        self.reserveFraction = reserveFraction
+        self.users = users
+    }
+}
+
+public struct HealthReport: Codable, Sendable {
+    public var version: String
+    public var startedAt: Date
+    public var uptimeSeconds: Int
+    public var lastBackupAt: Date?
+    public var lastReconcileAt: Date?
+    public var itemCount: Int
+    public var helpers: [HelperStatus]
+    public var recentErrors: [String]
+
+    public struct HelperStatus: Codable, Sendable, Hashable {
+        public var name: String
+        public var state: String
+
+        public init(name: String, state: String) {
+            self.name = name
+            self.state = state
+        }
+    }
+
+    public init(
+        version: String,
+        startedAt: Date,
+        uptimeSeconds: Int,
+        lastBackupAt: Date?,
+        lastReconcileAt: Date?,
+        itemCount: Int,
+        helpers: [HelperStatus],
+        recentErrors: [String],
+    ) {
+        self.version = version
+        self.startedAt = startedAt
+        self.uptimeSeconds = uptimeSeconds
+        self.lastBackupAt = lastBackupAt
+        self.lastReconcileAt = lastReconcileAt
+        self.itemCount = itemCount
+        self.helpers = helpers
+        self.recentErrors = recentErrors
+    }
+}
