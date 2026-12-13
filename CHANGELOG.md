@@ -8,6 +8,8 @@ Releasing renames Unreleased to the version and date (the `release` skill does i
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-13
+
 The first release of the shared models: items with stable IDs and two version counters,
 users, roles, quotas, devices and sign-in, the change feed and chunked uploads, share links
 and shared folder members, server info, invite links and admin reports, and every API path
@@ -25,4 +27,5 @@ in one place.
 - Each person's choice of how long their public links last.
 - Users carry how much space they have left (`availableBytes`).
 
-[Unreleased]: https://github.com/anthonycastelli/attic-api/commits/main
+[Unreleased]: https://github.com/anthonycastelli/attic-api/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/anthonycastelli/attic-api/releases/tag/v0.1.0
