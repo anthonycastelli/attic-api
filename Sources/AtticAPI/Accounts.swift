@@ -55,6 +55,9 @@ public struct UserDTO: Codable, Sendable, Hashable, Identifiable {
     /// The user's own root folder.
     public var rootItemID: UUID?
     public var lastSeenAt: Date?
+    /// Space this person can still use: what's left of their quota or of the server's disk,
+    /// whichever is smaller. `nil` from older servers.
+    public var availableBytes: Int64?
 
     public init(
         id: UUID,
@@ -68,6 +71,7 @@ public struct UserDTO: Codable, Sendable, Hashable, Identifiable {
         status: UserStatus,
         rootItemID: UUID?,
         lastSeenAt: Date?,
+        availableBytes: Int64? = nil,
     ) {
         self.id = id
         self.username = username
@@ -80,6 +84,7 @@ public struct UserDTO: Codable, Sendable, Hashable, Identifiable {
         self.status = status
         self.rootItemID = rootItemID
         self.lastSeenAt = lastSeenAt
+        self.availableBytes = availableBytes
     }
 
     /// 0...1, or `nil` when the quota is unlimited.
@@ -89,6 +94,22 @@ public struct UserDTO: Codable, Sendable, Hashable, Identifiable {
     }
 
     public var quotaLevel: QuotaLevel { QuotaLevel(fraction: self.quotaFraction) }
+
+    /// The most this person can hold: used plus what's still available, so someone without a
+    /// quota sees the server's disk. Falls back to the quota alone from older servers.
+    public var storageTotalBytes: Int64? {
+        if let availableBytes { return self.usedBytes + max(0, availableBytes) }
+        return self.quotaBytes
+    }
+
+    /// How full the storage meter is, against `storageTotalBytes`.
+    public var storageFraction: Double? {
+        guard let total = self.storageTotalBytes, total > 0 else { return nil }
+        return min(1, Double(self.usedBytes) / Double(total))
+    }
+
+    /// The meter's color: normal, then warning at 80%, critical at 95%.
+    public var storageLevel: QuotaLevel { QuotaLevel(fraction: self.storageFraction) }
 }
 
 /// Warnings at 80% and 95%, a hard stop at 100%.
