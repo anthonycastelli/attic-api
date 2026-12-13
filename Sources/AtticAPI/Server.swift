@@ -72,7 +72,27 @@ public struct InviteLink: Sendable, Hashable {
         return components.url!
     }
 
+    /// The invite as a web page on the server, `https://server/join/<code>`. It opens in any
+    /// browser, where the person picks a password, and offers the app from there.
+    public var webURL: URL {
+        self.server.appendingPathComponent("join").appendingPathComponent(self.code)
+    }
+
     public init?(url: URL) {
+        if url.scheme == "http" || url.scheme == "https" {
+            let parts = url.pathComponents.filter { $0 != "/" }
+            guard parts.count >= 2, parts[parts.count - 2] == "join",
+                  var components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+            else { return nil }
+            components.path = "/" + parts.dropLast(2).joined(separator: "/")
+            if components.path == "/" { components.path = "" }
+            components.query = nil
+            components.fragment = nil
+            guard let server = components.url else { return nil }
+            self.server = server
+            self.code = parts[parts.count - 1]
+            return
+        }
         guard url.scheme == "attic", url.host == "join",
               let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
               let server = items.first(where: { $0.name == "server" })?.value.flatMap(URL.init(string:)),

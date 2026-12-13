@@ -58,6 +58,9 @@ struct CodingTests {
     @Test func inviteLinkRoundTrips() throws {
         let link = InviteLink(server: try #require(URL(string: "https://attic.local:8443")), code: "ABCD-EFGH")
         #expect(InviteLink(url: link.url) == link)
+        #expect(link.webURL.absoluteString == "https://attic.local:8443/join/ABCD-EFGH")
+        #expect(InviteLink(url: link.webURL) == link)
+        #expect(InviteLink(url: try #require(URL(string: "https://attic.local:8443/files/abc"))) == nil)
     }
 
     @Test func serverInfoFromAnOlderServerHasNoSignInProviders() throws {
