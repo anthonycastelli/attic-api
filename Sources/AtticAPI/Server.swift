@@ -9,7 +9,12 @@ public struct ServerInfo: Codable, Sendable, Hashable {
     public var name: String
     public var version: String
     public var apiVersion: Int
+    /// The home address for browsers and links, such as `http://intersect.local:8080`.
     public var lanURL: URL?
+    /// The home address for the apps over HTTPS, such as `https://intersect.local:8443`,
+    /// when it differs from `lanURL`. Its certificate is Attic's own, which the apps pin and
+    /// browsers don't trust. Missing from servers older than the field.
+    public var lanSecureURL: URL?
     public var remoteURL: URL?
     public var publicLinksEnabled: Bool
     public var mcpEnabled: Bool
@@ -30,6 +35,7 @@ public struct ServerInfo: Codable, Sendable, Hashable {
         mcpEnabled: Bool,
         lanCertificatePin: String?,
         signInProviders: [SignInProvider]? = nil,
+        lanSecureURL: URL? = nil,
     ) {
         self.serverID = serverID
         self.name = name
@@ -41,6 +47,7 @@ public struct ServerInfo: Codable, Sendable, Hashable {
         self.mcpEnabled = mcpEnabled
         self.lanCertificatePin = lanCertificatePin
         self.signInProviders = signInProviders
+        self.lanSecureURL = lanSecureURL
     }
 }
 
