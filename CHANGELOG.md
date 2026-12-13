@@ -1,0 +1,26 @@
+# Changelog
+
+Every change to AtticAPI, the API contract the Attic server and apps share, newest first.
+Each released version's section becomes the notes on its `v` tag and GitHub release.
+
+Entries go under **Unreleased** as they land, grouped as Added, Changed, Fixed or Removed.
+Releasing renames Unreleased to the version and date (the `release` skill does it).
+
+## [Unreleased]
+
+The first release of the shared models: items with stable IDs and two version counters,
+users, roles, quotas, devices and sign-in, the change feed and chunked uploads, share links
+and shared folder members, server info, invite links and admin reports, and every API path
+in one place.
+
+### Added
+
+- Google and Apple sign-in providers and identities, with their endpoints.
+- An admin request to set a person's password.
+- People to share folders with, and who can invite.
+- Server info carries a separate HTTPS home address for the apps.
+- Invite links open as web pages, and the apps read either form.
+- Each person's choice of how long their public links last.
+- Users carry how much space they have left (`availableBytes`).
+
+[Unreleased]: https://github.com/anthonycastelli/attic-api/commits/main

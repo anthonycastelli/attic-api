@@ -1,0 +1,82 @@
+name: Test and Release AtticAPI
+run-name: ${{ inputs.version != '' && format('Release {0}', inputs.version) || 'Test only' }}
+
+# Run by hand from the Actions tab (or `gh workflow run release.yml -f version=0.1.0`):
+# nothing runs on push. It tests the package on Linux, the way the server builds it, and
+# only if the tests pass tags the commit vX.Y.Z with that version's CHANGELOG.md section
+# and publishes a GitHub release with the same notes. Leave the version empty to test only.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, like 0.1.0. Leave empty to run the tests only."
+        required: false
+        default: ""
+
+jobs:
+  test:
+    name: Run the tests
+    runs-on: ubuntu-latest
+    container: swift:6.2-noble
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v5
+      # Before the tests, so a bad version fails in a minute.
+      - name: Check the version and changelog
+        if: inputs.version != ''
+        env:
+          VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          apt-get update -qq && apt-get install -y -qq curl >/dev/null
+          if ! echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::Give a version like 0.1.0 (got '$VERSION')."
+            exit 1
+          fi
+          status=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/${{ github.repository }}/git/ref/tags/v$VERSION")
+          if [ "$status" = "200" ]; then
+            echo "::error::$VERSION is already released (tag v$VERSION). Use a new version."
+            exit 1
+          fi
+          if ! grep -Eq "^## \[$VERSION\]" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no '## [$VERSION]' section. Rename Unreleased to it, push, and run again."
+            exit 1
+          fi
+      - name: Test
+        run: swift test
+
+  release:
+    name: Tag and release ${{ inputs.version }}
+    needs: test
+    if: inputs.version != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Get the changelog
+        uses: actions/checkout@v5
+        with:
+          sparse-checkout: CHANGELOG.md
+          sparse-checkout-cone-mode: false
+      # An annotated tag whose message is this version's section of CHANGELOG.md, made
+      # through the API (a pushed tag from this token is refused when workflow files changed).
+      - name: Tag and release with the changelog's notes
+        env:
+          VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          awk -v v="$VERSION" '
+            index($0, "## [" v "]") == 1 { found = 1; next }
+            found && (/^## \[/ || /^\[[^]]+\]: /) { exit }
+            found { print }
+          ' CHANGELOG.md | sed -e '/./,$!d' > notes.md
+          [ -s notes.md ] || { echo "::error::CHANGELOG.md has no notes for $VERSION."; exit 1; }
+          cat notes.md
+          tag_sha=$(gh api "repos/${{ github.repository }}/git/tags" \
+            -f tag="v$VERSION" -f object="${{ github.sha }}" -f type=commit \
+            -f message="$(printf 'AtticAPI %s\n\n%s\n' "$VERSION" "$(cat notes.md)")" --jq .sha)
+          gh api "repos/${{ github.repository }}/git/refs" \
+            -f ref="refs/tags/v$VERSION" -f sha="$tag_sha"
+          gh release create "v$VERSION" -R "${{ github.repository }}" --verify-tag \
+            --title "AtticAPI $VERSION" --notes-file notes.md
