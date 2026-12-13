@@ -15,6 +15,8 @@ in one place.
 
 ### Added
 
+- `ServerInfo.passkeys` and `BrowserSignIn.passkeyURL`, for signing in with a passkey in
+  the apps' browser sheet. Needs a server and apps with passkey support.
 - Google and Apple sign-in providers and identities, with their endpoints.
 - An admin request to set a person's password.
 - People to share folders with, and who can invite.

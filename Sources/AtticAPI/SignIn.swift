@@ -84,12 +84,23 @@ public struct BrowserSignInStart: Codable, Sendable {
     }
 }
 
-/// Builds the address the apps open to sign in with Google.
+/// Builds the addresses the apps open to sign in with Google or a passkey.
 public enum BrowserSignIn {
     /// The app's callback: `attic://auth?code=…`, `attic://auth?linked=google` or
     /// `attic://auth?error=…`.
     public static let callbackScheme = "attic"
     public static let callbackHost = "auth"
+
+    /// The page that signs in with a passkey and hands the app a code, like Google's. The
+    /// passkey stands in for the two-factor code, so the exchange needs none.
+    public static func passkeyURL(base: URL, codeChallenge: String) -> URL {
+        var url = base.appending(path: "login/passkey")
+        url.append(queryItems: [
+            URLQueryItem(name: "intent", value: "app"),
+            URLQueryItem(name: "code_challenge", value: codeChallenge),
+        ])
+        return url
+    }
 
     public static func startURL(base: URL, provider: SignInProvider, codeChallenge: String) -> URL {
         var url = base.appending(path: "auth/\(provider.rawValue)/start")

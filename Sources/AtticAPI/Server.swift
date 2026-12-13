@@ -23,6 +23,9 @@ public struct ServerInfo: Codable, Sendable, Hashable {
     /// Sign-in methods besides a password that this server accepts from the apps.
     /// Missing from servers older than the field.
     public var signInProviders: [SignInProvider]?
+    /// Whether this server signs in with passkeys, through the browser sheet at its public
+    /// address. Missing from servers older than the feature.
+    public var passkeys: Bool?
 
     public init(
         serverID: UUID,
@@ -36,6 +39,7 @@ public struct ServerInfo: Codable, Sendable, Hashable {
         lanCertificatePin: String?,
         signInProviders: [SignInProvider]? = nil,
         lanSecureURL: URL? = nil,
+        passkeys: Bool? = nil,
     ) {
         self.serverID = serverID
         self.name = name
@@ -48,6 +52,7 @@ public struct ServerInfo: Codable, Sendable, Hashable {
         self.lanCertificatePin = lanCertificatePin
         self.signInProviders = signInProviders
         self.lanSecureURL = lanSecureURL
+        self.passkeys = passkeys
     }
 }
 
