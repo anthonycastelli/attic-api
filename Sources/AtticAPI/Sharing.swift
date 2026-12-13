@@ -18,7 +18,8 @@ public enum ShareLinkKind: String, Codable, Sendable, CaseIterable {
 public struct CreateShareLinkRequest: Codable, Sendable {
     public var kind: ShareLinkKind
     public var password: String?
-    /// `nil` uses the kind's default; 0 means never (if the admin allows it).
+    /// `nil` uses the default: the person's own choice for public links, 7 days for
+    /// private ones. 0 means never (if the admin allows it).
     public var expiresInDays: Int?
     public var requireSignIn: Bool
     public var allowDownload: Bool
@@ -35,6 +36,37 @@ public struct CreateShareLinkRequest: Codable, Sendable {
         self.expiresInDays = expiresInDays
         self.requireSignIn = requireSignIn
         self.allowDownload = allowDownload
+    }
+}
+
+/// How long a person's new public links last, from `GET /api/v1/me/link-preferences`.
+/// Each person sets it for themselves; links already made keep their dates.
+public struct LinkPreferencesDTO: Codable, Sendable, Hashable {
+    /// Days a new public link lasts; 0 means it never expires.
+    public var publicLinkExpiryDays: Int
+    /// The longest the admin allows; 0 means no limit. Longer choices are capped to it.
+    public var maxLinkExpiryDays: Int
+
+    /// What the apps offer: 30, 60 or 90 days, or never (0).
+    public static let choices = [30, 60, 90, 0]
+
+    public init(publicLinkExpiryDays: Int, maxLinkExpiryDays: Int) {
+        self.publicLinkExpiryDays = publicLinkExpiryDays
+        self.maxLinkExpiryDays = maxLinkExpiryDays
+    }
+
+    /// Whether the admin's limit allows a choice.
+    public func allows(_ days: Int) -> Bool {
+        self.maxLinkExpiryDays == 0 || (days > 0 && days <= self.maxLinkExpiryDays)
+    }
+}
+
+/// `PUT /api/v1/me/link-preferences`. `publicLinkExpiryDays` is one of `LinkPreferencesDTO.choices`.
+public struct UpdateLinkPreferencesRequest: Codable, Sendable {
+    public var publicLinkExpiryDays: Int
+
+    public init(publicLinkExpiryDays: Int) {
+        self.publicLinkExpiryDays = publicLinkExpiryDays
     }
 }
 

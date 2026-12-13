@@ -23,6 +23,8 @@ public enum Endpoint {
     public static let myDevices = "api/v1/me/devices"
     public static func myDevice(_ id: UUID) -> String { "api/v1/me/devices/\(id.uuidString)" }
     public static let myPassword = "api/v1/me/password"
+    /// `GET` and `PUT`: how long the person's new public links last.
+    public static let myLinkPreferences = "api/v1/me/link-preferences"
     public static let myIdentities = "api/v1/me/identities"
     public static func myIdentity(_ id: UUID) -> String { "api/v1/me/identities/\(id.uuidString)" }
     public static let linkApple = "api/v1/me/identities/apple"
