@@ -44,6 +44,14 @@ public enum Endpoint {
         "api/v1/items/\(id.uuidString)/versions/\(version)/content"
     }
 
+    /// `GET`, a JPEG of the file at most `size` pixels a side, or 404 when there's no
+    /// picture to draw. Query: `size` (a `ThumbnailSize`), and `version` to cache by.
+    public static func thumbnail(_ id: UUID) -> String { "api/v1/items/\(id.uuidString)/thumbnail" }
+    /// `GET`, the folder's deleted items still in the trash, as `[TrashEntryDTO]`.
+    public static func deletedItems(_ id: UUID) -> String { "api/v1/items/\(id.uuidString)/deleted" }
+    /// `POST` a `RewindRequest`, answered with a `RewindPlan`.
+    public static func rewind(_ id: UUID) -> String { "api/v1/items/\(id.uuidString)/rewind" }
+
     public static let search = "api/v1/search"
 
     // Sync

@@ -8,6 +8,13 @@ Releasing renames Unreleased to the version and date (the `release` skill does i
 
 ## [Unreleased]
 
+### Added
+
+- `Endpoint.thumbnail`, `deletedItems` and `rewind`, with `ThumbnailSize`, `RewindRequest`,
+  `RewindPlan` and `RewindEntry`. Needs a server with these features.
+- `ItemDTO.snippet`: the passage that matched in a search inside files.
+- `ServerInfo.features` and `ServerFeature`, so apps can hide what an older server can't do.
+
 ## [0.1.0] - 2026-12-13
 
 The first release of the shared models: items with stable IDs and two version counters,

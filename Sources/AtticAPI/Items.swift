@@ -65,6 +65,9 @@ public struct ItemDTO: Codable, Sendable, Hashable, Identifiable {
     public var isShared: Bool
     /// The item has at least one active share link.
     public var hasActiveLink: Bool
+    /// In search results that matched words inside the file: a short passage around the
+    /// match. `nil` everywhere else, and from servers without content search.
+    public var snippet: String?
 
     public init(
         id: UUID,
@@ -81,6 +84,7 @@ public struct ItemDTO: Codable, Sendable, Hashable, Identifiable {
         capabilities: ItemCapabilities,
         isShared: Bool,
         hasActiveLink: Bool,
+        snippet: String? = nil,
     ) {
         self.id = id
         self.parentID = parentID
@@ -96,6 +100,7 @@ public struct ItemDTO: Codable, Sendable, Hashable, Identifiable {
         self.capabilities = capabilities
         self.isShared = isShared
         self.hasActiveLink = hasActiveLink
+        self.snippet = snippet
     }
 }
 

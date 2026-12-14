@@ -26,6 +26,9 @@ public struct ServerInfo: Codable, Sendable, Hashable {
     /// Whether this server signs in with passkeys, through the browser sheet at its public
     /// address. Missing from servers older than the feature.
     public var passkeys: Bool?
+    /// What this server can do beyond the basics, as `ServerFeature` raw values. Missing
+    /// from servers older than the field, which have none of them.
+    public var features: [String]?
 
     public init(
         serverID: UUID,
@@ -40,6 +43,7 @@ public struct ServerInfo: Codable, Sendable, Hashable {
         signInProviders: [SignInProvider]? = nil,
         lanSecureURL: URL? = nil,
         passkeys: Bool? = nil,
+        features: [String]? = nil,
     ) {
         self.serverID = serverID
         self.name = name
@@ -53,7 +57,32 @@ public struct ServerInfo: Codable, Sendable, Hashable {
         self.signInProviders = signInProviders
         self.lanSecureURL = lanSecureURL
         self.passkeys = passkeys
+        self.features = features
     }
+
+    /// Whether the server offers a feature. Older servers offer none.
+    public func supports(_ feature: ServerFeature) -> Bool {
+        self.features?.contains(feature.rawValue) ?? false
+    }
+}
+
+/// A feature a server may or may not have, by name, so apps can hide what it can't do.
+/// Unknown names from newer servers are ignored.
+public struct ServerFeature: RawRepresentable, Hashable, Sendable, Codable {
+    public var rawValue: String
+
+    public init(rawValue: String) {
+        self.rawValue = rawValue
+    }
+
+    /// `GET items/:id/thumbnail` draws pictures of photos, videos, PDFs and song covers.
+    public static let thumbnails = ServerFeature(rawValue: "thumbnails")
+    /// Search also matches words inside files, and results carry a snippet.
+    public static let contentSearch = ServerFeature(rawValue: "content-search")
+    /// `GET items/:id/deleted` lists what was deleted from a folder.
+    public static let deletedItems = ServerFeature(rawValue: "deleted-items")
+    /// `POST items/:id/rewind` puts a folder back as it was at an earlier time.
+    public static let rewind = ServerFeature(rawValue: "rewind")
 }
 
 /// What a sign-in QR code carries: `attic://join?server=…&code=…`.
