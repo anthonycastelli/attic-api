@@ -68,6 +68,8 @@ public struct ItemDTO: Codable, Sendable, Hashable, Identifiable {
     /// In search results that matched words inside the file: a short passage around the
     /// match. `nil` everywhere else, and from servers without content search.
     public var snippet: String?
+    /// Starred by the person asking. Missing from servers without stars.
+    public var isStarred: Bool?
 
     public init(
         id: UUID,
@@ -85,6 +87,7 @@ public struct ItemDTO: Codable, Sendable, Hashable, Identifiable {
         isShared: Bool,
         hasActiveLink: Bool,
         snippet: String? = nil,
+        isStarred: Bool? = nil,
     ) {
         self.id = id
         self.parentID = parentID
@@ -101,6 +104,7 @@ public struct ItemDTO: Codable, Sendable, Hashable, Identifiable {
         self.isShared = isShared
         self.hasActiveLink = hasActiveLink
         self.snippet = snippet
+        self.isStarred = isStarred
     }
 }
 

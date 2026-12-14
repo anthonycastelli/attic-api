@@ -23,6 +23,11 @@ public struct CreateShareLinkRequest: Codable, Sendable {
     public var expiresInDays: Int?
     public var requireSignIn: Bool
     public var allowDownload: Bool
+    /// Stop allowing downloads after this many. `nil` for no limit.
+    public var maxDownloads: Int?
+    /// A file request: people with the link can add files to the folder but see none of
+    /// what's in it. Only for folders.
+    public var isFileRequest: Bool?
 
     public init(
         kind: ShareLinkKind,
@@ -30,12 +35,16 @@ public struct CreateShareLinkRequest: Codable, Sendable {
         expiresInDays: Int? = nil,
         requireSignIn: Bool = false,
         allowDownload: Bool = true,
+        maxDownloads: Int? = nil,
+        isFileRequest: Bool? = nil,
     ) {
         self.kind = kind
         self.password = password
         self.expiresInDays = expiresInDays
         self.requireSignIn = requireSignIn
         self.allowDownload = allowDownload
+        self.maxDownloads = maxDownloads
+        self.isFileRequest = isFileRequest
     }
 }
 
@@ -88,6 +97,16 @@ public struct ShareLinkDTO: Codable, Sendable, Hashable, Identifiable {
     /// The link uses the home address because remote access isn't set up yet, so it
     /// only works on the home network.
     public var isHomeOnly: Bool
+    /// Downloads stop after this many. Missing from older servers.
+    public var maxDownloads: Int?
+    /// How many times the link's page was opened, and when last. Missing from older servers.
+    public var viewCount: Int?
+    public var lastViewedAt: Date?
+    /// Where it was last opened, as a two-letter country code, when the server can tell.
+    public var lastViewedCountry: String?
+    /// A file request, and how many files people added through it.
+    public var isFileRequest: Bool?
+    public var uploadCount: Int?
 
     public init(
         id: UUID,
@@ -105,6 +124,12 @@ public struct ShareLinkDTO: Codable, Sendable, Hashable, Identifiable {
         downloadCount: Int,
         revokedAt: Date?,
         isHomeOnly: Bool,
+        maxDownloads: Int? = nil,
+        viewCount: Int? = nil,
+        lastViewedAt: Date? = nil,
+        lastViewedCountry: String? = nil,
+        isFileRequest: Bool? = nil,
+        uploadCount: Int? = nil,
     ) {
         self.id = id
         self.token = token
@@ -121,6 +146,12 @@ public struct ShareLinkDTO: Codable, Sendable, Hashable, Identifiable {
         self.downloadCount = downloadCount
         self.revokedAt = revokedAt
         self.isHomeOnly = isHomeOnly
+        self.maxDownloads = maxDownloads
+        self.viewCount = viewCount
+        self.lastViewedAt = lastViewedAt
+        self.lastViewedCountry = lastViewedCountry
+        self.isFileRequest = isFileRequest
+        self.uploadCount = uploadCount
     }
 
     public enum State: String, Sendable {

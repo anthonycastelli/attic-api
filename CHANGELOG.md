@@ -10,6 +10,15 @@ Releasing renames Unreleased to the version and date (the `release` skill does i
 
 ### Added
 
+- Stars, Recent, comments and notifications: `Endpoint.star`, `starred`, `recent`,
+  `comments`, `comment`, `notifications` and `readNotifications`, with `CommentDTO`,
+  `CreateCommentRequest`, `NotificationDTO`, `NotificationsPage`, `ReadNotificationsRequest`
+  and `ItemDTO.isStarred`. Needs a server with the `stars`, `comments` and `notifications`
+  features; apps must update to show them.
+- File requests and link limits: `CreateShareLinkRequest.isFileRequest` and `maxDownloads`,
+  and `ShareLinkDTO.isFileRequest`, `uploadCount`, `maxDownloads`, `viewCount`,
+  `lastViewedAt` and `lastViewedCountry`. All optional, so older servers and apps still
+  decode them; needs a server with the `file-requests` feature.
 - `Endpoint.thumbnail`, `deletedItems` and `rewind`, with `ThumbnailSize`, `RewindRequest`,
   `RewindPlan` and `RewindEntry`. Needs a server with these features.
 - `ItemDTO.snippet`: the passage that matched in a search inside files.

@@ -54,6 +54,15 @@ public enum Endpoint {
 
     public static let search = "api/v1/search"
 
+    // Stars, recents, comments and notifications
+    public static func star(_ id: UUID) -> String { "api/v1/items/\(id.uuidString)/star" }
+    public static let starred = "api/v1/starred"
+    public static let recent = "api/v1/recent"
+    public static func comments(_ id: UUID) -> String { "api/v1/items/\(id.uuidString)/comments" }
+    public static func comment(_ id: UUID) -> String { "api/v1/comments/\(id.uuidString)" }
+    public static let notifications = "api/v1/notifications"
+    public static let readNotifications = "api/v1/notifications/read"
+
     // Sync
     public static let changes = "api/v1/changes"
     public static let changesWait = "api/v1/changes/wait"

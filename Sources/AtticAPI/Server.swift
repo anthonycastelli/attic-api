@@ -83,6 +83,15 @@ public struct ServerFeature: RawRepresentable, Hashable, Sendable, Codable {
     public static let deletedItems = ServerFeature(rawValue: "deleted-items")
     /// `POST items/:id/rewind` puts a folder back as it was at an earlier time.
     public static let rewind = ServerFeature(rawValue: "rewind")
+    /// `PUT/DELETE items/:id/star`, `GET starred` and `GET recent`; items carry `isStarred`.
+    public static let stars = ServerFeature(rawValue: "stars")
+    /// `GET/POST items/:id/comments` and `DELETE comments/:id`.
+    public static let comments = ServerFeature(rawValue: "comments")
+    /// `GET notifications`: what others did in your shared folders, comments, mentions and
+    /// files added through your file requests.
+    public static let notifications = ServerFeature(rawValue: "notifications")
+    /// Links can be file requests, can stop after a number of downloads, and report views.
+    public static let fileRequests = ServerFeature(rawValue: "file-requests")
 }
 
 /// What a sign-in QR code carries: `attic://join?server=…&code=…`.
