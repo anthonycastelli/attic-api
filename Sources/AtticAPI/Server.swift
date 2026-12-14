@@ -92,6 +92,14 @@ public struct ServerFeature: RawRepresentable, Hashable, Sendable, Codable {
     public static let notifications = ServerFeature(rawValue: "notifications")
     /// Links can be file requests, can stop after a number of downloads, and report views.
     public static let fileRequests = ServerFeature(rawValue: "file-requests")
+    /// `GET index` lists every item the caller can see, page by page, for Spotlight.
+    public static let itemIndex = ServerFeature(rawValue: "item-index")
+    /// `GET me/storage` reports what takes up the caller's space: kinds of files, the
+    /// largest ones, duplicates, old videos, versions and the trash.
+    public static let storageReport = ServerFeature(rawValue: "storage-report")
+    /// Folder links open as a gallery when they're mostly photos and videos, and offer
+    /// everything as one zip.
+    public static let galleryLinks = ServerFeature(rawValue: "gallery-links")
 }
 
 /// What a sign-in QR code carries: `attic://join?server=…&code=…`.

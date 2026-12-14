@@ -53,6 +53,10 @@ public enum Endpoint {
     public static func rewind(_ id: UUID) -> String { "api/v1/items/\(id.uuidString)/rewind" }
 
     public static let search = "api/v1/search"
+    /// Every item the caller can see, by ID, a page at a time.
+    public static let itemIndex = "api/v1/index"
+    /// What takes up the caller's space.
+    public static let myStorage = "api/v1/me/storage"
 
     // Stars, recents, comments and notifications
     public static func star(_ id: UUID) -> String { "api/v1/items/\(id.uuidString)/star" }

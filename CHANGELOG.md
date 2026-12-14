@@ -10,6 +10,12 @@ Releasing renames Unreleased to the version and date (the `release` skill does i
 
 ### Added
 
+- `Endpoint.itemIndex`: every item the caller can see, a page at a time, for Spotlight.
+  Needs a server with the `item-index` feature.
+- `Endpoint.myStorage` and `SpaceReport`, with `StorageCategory`, `StorageFile` and
+  `DuplicateGroup`: what takes up someone's space. Needs a server with the
+  `storage-report` feature.
+- `ServerFeature.galleryLinks`: folder links open as a gallery and download as one zip.
 - Stars, Recent, comments and notifications: `Endpoint.star`, `starred`, `recent`,
   `comments`, `comment`, `notifications` and `readNotifications`, with `CommentDTO`,
   `CreateCommentRequest`, `NotificationDTO`, `NotificationsPage`, `ReadNotificationsRequest`
