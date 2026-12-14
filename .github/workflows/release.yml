@@ -1,11 +1,15 @@
 name: Test and Release AtticAPI
-run-name: ${{ inputs.version != '' && format('Release {0}', inputs.version) || 'Test only' }}
+run-name: ${{ inputs.version != '' && format('Release {0}', inputs.version) || github.event_name == 'push' && format('Test {0}', github.event.head_commit.message) || 'Test only' }}
 
-# Run by hand from the Actions tab (or `gh workflow run release.yml -f version=0.1.0`):
-# nothing runs on push. It tests the package on Linux, the way the server builds it, and
-# only if the tests pass tags the commit vX.Y.Z with that version's CHANGELOG.md section
-# and publishes a GitHub release with the same notes. Leave the version empty to test only.
+# Tests run once per commit, on push: every push to main tests the package on Linux, the
+# way the server builds it. A release is run by hand from the Actions tab (or `gh workflow
+# run release.yml -f version=0.1.0`) and doesn't test again: it checks that the push run for
+# the same commit passed (waiting for it if it's still going), then tags the commit vX.Y.Z
+# with that version's CHANGELOG.md section and publishes a GitHub release with the same
+# notes. Running it by hand with no version just runs the tests.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       version:
@@ -16,26 +20,40 @@ on:
 jobs:
   test:
     name: Run the tests
+    # On push, and by hand with no version. A release relies on its commit's push run.
+    if: github.event_name == 'push' || inputs.version == ''
     runs-on: ubuntu-latest
     container: swift:6.2-noble
     steps:
       - name: Get the code
         uses: actions/checkout@v5
-      # Before the tests, so a bad version fails in a minute.
+      - name: Test
+        run: swift test
+
+  # A release doesn't rerun the tests: the push of this same commit already ran them.
+  verify:
+    name: Check the version and the commit's tests
+    if: github.event_name == 'workflow_dispatch' && inputs.version != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Get the changelog
+        uses: actions/checkout@v5
+        with:
+          sparse-checkout: CHANGELOG.md
+          sparse-checkout-cone-mode: false
       - name: Check the version and changelog
-        if: inputs.version != ''
         env:
           VERSION: ${{ inputs.version }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          apt-get update -qq && apt-get install -y -qq curl >/dev/null
           if ! echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
             echo "::error::Give a version like 0.1.0 (got '$VERSION')."
             exit 1
           fi
-          status=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $GH_TOKEN" \
-            "https://api.github.com/repos/${{ github.repository }}/git/ref/tags/v$VERSION")
-          if [ "$status" = "200" ]; then
+          if gh api "repos/${{ github.repository }}/git/ref/tags/v$VERSION" >/dev/null 2>&1; then
             echo "::error::$VERSION is already released (tag v$VERSION). Use a new version."
             exit 1
           fi
@@ -43,12 +61,38 @@ jobs:
             echo "::error::CHANGELOG.md has no '## [$VERSION]' section. Rename Unreleased to it, push, and run again."
             exit 1
           fi
-      - name: Test
-        run: swift test
+      # Waits up to 45 minutes for a push run that's still going, so pushing "Release
+      # X.Y.Z" and starting the release right after works.
+      - name: Check this commit passed its push run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+        run: |
+          url="repos/${{ github.repository }}/actions/workflows/release.yml/runs?event=push&head_sha=$SHA&per_page=1"
+          for attempt in $(seq 90); do
+            run=$(gh api "$url" --jq '.workflow_runs[0] // empty | "\(.status) \(.conclusion) \(.html_url)"')
+            if [ -z "$run" ]; then
+              echo "::error::${SHA:0:7} has no run from a push. Push it to main (or push any new commit) and release once that run passes."
+              exit 1
+            fi
+            read -r status conclusion link <<<"$run"
+            if [ "$status" = "completed" ]; then
+              if [ "$conclusion" = "success" ]; then
+                echo "${SHA:0:7} passed: $link"
+                exit 0
+              fi
+              echo "::error::${SHA:0:7}'s push run didn't pass ($conclusion): $link. Fix it, push, and release the new commit."
+              exit 1
+            fi
+            echo "The push run for ${SHA:0:7} is $status, waiting: $link"
+            sleep 30
+          done
+          echo "::error::${SHA:0:7}'s push run was still going after 45 minutes."
+          exit 1
 
   release:
     name: Tag and release ${{ inputs.version }}
-    needs: test
+    needs: verify
     if: inputs.version != ''
     runs-on: ubuntu-latest
     permissions:

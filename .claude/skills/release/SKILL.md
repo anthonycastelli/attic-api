@@ -5,8 +5,10 @@ description: Release a new version of AtticAPI, the shared API models. Brings CH
 
 # Release AtticAPI
 
-GitHub tags the release, not you. `.github/workflows/release.yml` runs the tests on Linux,
-and only once they pass does it create the annotated `vX.Y.Z` tag (its message is the
+GitHub tags the release, not you. Tests run once per commit, when it's pushed to `main`:
+`.github/workflows/release.yml` runs them on Linux. Releasing doesn't test again: the same
+workflow checks the version, checks that the release commit's push run passed (waiting for
+it if it's still running), and only then creates the annotated `vX.Y.Z` tag (its message is the
 version's CHANGELOG.md section) and the GitHub release. Never push a `v` tag by hand: a
 failed run must leave no tag, so the same version can run again.
 
@@ -27,6 +29,17 @@ git describe --tags --abbrev=0 2>/dev/null || echo "no release yet"
 
 Be on `main`, level with `origin/main` (pull with `--rebase` if behind). Everything in this
 release must already be committed and pushed: the workflow tests what is on GitHub.
+
+Then make sure `origin/main`'s push run passed before writing a release on top of it. Every
+push to main runs the workflow (the tests, on Linux):
+
+```bash
+gh run list -R anthonycastelli/attic-api -w release.yml -e push -c "$(git rev-parse origin/main)" \
+  --json databaseId,status,conclusion,url
+```
+
+`success`: go on. Still running: wait for it. `failure`: don't release; fix it in a normal
+commit, push, and wait for that push's run to pass.
 
 ## 2. Bring the changelog up to date
 
@@ -76,8 +89,9 @@ sleep 5
 gh run list -R anthonycastelli/attic-api -w release.yml -L 1 --json databaseId,headSha,status,url
 ```
 
-Check the run's `headSha` is the release commit (`git rev-parse HEAD`), give the user its
-URL, and follow it in the background:
+Start it right after the push: it waits for the release commit's own push run. Check the
+run's `headSha` is the release commit (`git rev-parse HEAD`), give the user its URL, and
+follow it in the background:
 
 ```bash
 gh run watch <run-id> -R anthonycastelli/attic-api --exit-status --interval 30
@@ -95,4 +109,10 @@ gh release view vX.Y.Z -R anthonycastelli/attic-api --json url,name
 
 Report the release URL. If the run fails, nothing is tagged: read
 `gh run view <run-id> --log-failed`, explain it, fix it in a normal commit, push, and run the
-workflow again with the same version.
+workflow again with the same version; it releases the new commit once that commit's push
+run passes.
+
+Don't push a change to `.github/workflows/` while a release runs: GitHub won't let the
+workflow's token tag a commit whose workflow files differ from `main`'s ("Resource not
+accessible by integration (HTTP 403)"). Run the workflow again with the same version to
+release `main`'s current commit.
