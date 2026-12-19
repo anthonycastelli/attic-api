@@ -56,6 +56,9 @@ public struct NotificationDTO: Codable, Sendable, Hashable, Identifiable {
     /// The file or folder it's about, to open. `nil` once it's gone.
     public var itemID: UUID?
     public var itemName: String?
+    /// Where the item is, as this person sees it, ending with the item itself:
+    /// "My Attic/Projects/Traps_01". `nil` once it's gone, or from older servers.
+    public var itemPath: String?
     public var actorName: String?
     /// How many things it covers: several uploads in a row become one notification.
     public var count: Int
@@ -72,12 +75,14 @@ public struct NotificationDTO: Codable, Sendable, Hashable, Identifiable {
         count: Int,
         createdAt: Date,
         readAt: Date?,
+        itemPath: String? = nil,
     ) {
         self.id = id
         self.kind = kind
         self.text = text
         self.itemID = itemID
         self.itemName = itemName
+        self.itemPath = itemPath
         self.actorName = actorName
         self.count = count
         self.createdAt = createdAt

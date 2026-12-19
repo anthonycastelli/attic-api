@@ -10,6 +10,7 @@ Releasing renames Unreleased to the version and date (the `release` skill does i
 
 ### Added
 
+- `NotificationDTO.itemPath`: where the item is, as the person sees it ("My Attic/Projects/Traps_01"). Optional; older servers leave it out.
 - `Endpoint.itemIndex`: every item the caller can see, a page at a time, for Spotlight.
   Needs a server with the `item-index` feature.
 - `Endpoint.myStorage` and `SpaceReport`, with `StorageCategory`, `StorageFile` and
