@@ -10,6 +10,10 @@ Releasing renames Unreleased to the version and date (the `release` skill does i
 
 ### Added
 
+- Update notices: `ServerInfo.latestRelease` (a `ServerRelease`) and `ServerInfo.hasUpdate`,
+  `ServerFeature.updates`, `ServerRelease.updatePagePath` for the web app's update page, and
+  `ReleaseVersion` to compare versions. Optional, so older servers and apps still decode;
+  needs a server with the `updates` feature.
 - `NotificationDTO.itemPath`: where the item is, as the person sees it ("My Attic/Projects/Traps_01"). Optional; older servers leave it out.
 - `Endpoint.itemIndex`: every item the caller can see, a page at a time, for Spotlight.
   Needs a server with the `item-index` feature.

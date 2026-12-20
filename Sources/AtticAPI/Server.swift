@@ -29,6 +29,10 @@ public struct ServerInfo: Codable, Sendable, Hashable {
     /// What this server can do beyond the basics, as `ServerFeature` raw values. Missing
     /// from servers older than the field, which have none of them.
     public var features: [String]?
+    /// The newest release of the Attic server, as this server last read it from GitHub,
+    /// whether or not it's newer than `version` (see `hasUpdate`). Missing from servers
+    /// older than the field, and when the server hasn't been able to check.
+    public var latestRelease: ServerRelease?
 
     public init(
         serverID: UUID,
@@ -44,6 +48,7 @@ public struct ServerInfo: Codable, Sendable, Hashable {
         lanSecureURL: URL? = nil,
         passkeys: Bool? = nil,
         features: [String]? = nil,
+        latestRelease: ServerRelease? = nil,
     ) {
         self.serverID = serverID
         self.name = name
@@ -58,6 +63,7 @@ public struct ServerInfo: Codable, Sendable, Hashable {
         self.lanSecureURL = lanSecureURL
         self.passkeys = passkeys
         self.features = features
+        self.latestRelease = latestRelease
     }
 
     /// Whether the server offers a feature. Older servers offer none.
@@ -100,6 +106,9 @@ public struct ServerFeature: RawRepresentable, Hashable, Sendable, Codable {
     /// Folder links open as a gallery when they're mostly photos and videos, and offer
     /// everything as one zip.
     public static let galleryLinks = ServerFeature(rawValue: "gallery-links")
+    /// The server checks GitHub for its own new releases (`ServerInfo.latestRelease`), and
+    /// admins install them from `ServerRelease.updatePagePath` in its web app.
+    public static let updates = ServerFeature(rawValue: "updates")
 }
 
 /// What a sign-in QR code carries: `attic://join?server=…&code=…`.

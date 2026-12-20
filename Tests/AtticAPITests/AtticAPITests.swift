@@ -74,3 +74,25 @@ struct CodingTests {
         #expect(url.absoluteString == "https://files.example.com/auth/google/start?intent=app&code_challenge=abc")
     }
 }
+
+@Test func releaseVersionsCompare() {
+    #expect(ReleaseVersion.isNewer("0.2.10", than: "0.2.9"))
+    #expect(ReleaseVersion.isNewer("v1.0.0", than: "0.9.9"))
+    #expect(ReleaseVersion.isNewer("1.0.0", than: "1.0.0-beta.2"))
+    #expect(ReleaseVersion.isNewer("1.0.0-beta.10", than: "1.0.0-beta.2"))
+    #expect(!ReleaseVersion.isNewer("0.2.5", than: "0.2.5"))
+    #expect(!ReleaseVersion.isNewer("0.2.4", than: "0.2.5"))
+    #expect(!ReleaseVersion.isNewer("0.2.6", than: "dev"))
+    #expect(ReleaseVersion("0.2") == ReleaseVersion("0.2.0"))
+    #expect(ReleaseVersion("0.2.x") == nil)
+}
+
+@Test func serverInfoWithoutLatestReleaseDecodes() throws {
+    let json = #"{"serverID":"8C9F0B3E-4C1A-4D1E-9F57-2B7A3E5D6C11","name":"Home","version":"0.2.5","apiVersion":1,"publicLinksEnabled":true,"mcpEnabled":false}"#
+    let info = try JSONDecoder().decode(ServerInfo.self, from: Data(json.utf8))
+    #expect(info.latestRelease == nil)
+    #expect(!info.hasUpdate)
+    var newer = info
+    newer.latestRelease = ServerRelease(version: "0.2.6")
+    #expect(newer.hasUpdate)
+}
