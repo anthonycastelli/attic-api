@@ -8,6 +8,8 @@ Releasing renames Unreleased to the version and date (the `release` skill does i
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-20
+
 ### Added
 
 - Update notices: `ServerInfo.latestRelease` (a `ServerRelease`) and `ServerInfo.hasUpdate`,
@@ -54,5 +56,6 @@ in one place.
 - Each person's choice of how long their public links last.
 - Users carry how much space they have left (`availableBytes`).
 
-[Unreleased]: https://github.com/anthonycastelli/attic-api/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/anthonycastelli/attic-api/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/anthonycastelli/attic-api/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/anthonycastelli/attic-api/releases/tag/v0.1.0
